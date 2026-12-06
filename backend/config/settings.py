@@ -13,9 +13,22 @@ DEBUG = os.getenv("DJANGO_DEBUG", "true").lower() == "true"
 
 ALLOWED_HOSTS = [
     h.strip()
-    for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,0.0.0.0,backend").split(",")
+    for h in os.getenv(
+        "DJANGO_ALLOWED_HOSTS",
+        "localhost,127.0.0.1,0.0.0.0,backend,.onrender.com,.up.railway.app,.vercel.app,.fly.dev,*",
+    ).split(",")
     if h.strip()
 ]
+for _extra_host in (
+    os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip(),
+    os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip(),
+    "factory-traffic-bay-interlock.onrender.com",
+):
+    if _extra_host and _extra_host not in ALLOWED_HOSTS and "*" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_extra_host)
+
+USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -138,7 +151,18 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "true").lower() == "true"
 CORS_ALLOWED_ORIGINS = [
     o.strip()
-    for o in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,https://factoryfloortraffic-gamma.vercel.app").split(",")
+    for o in os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000,https://factoryfloortraffic-gamma.vercel.app",
+    ).split(",")
+    if o.strip()
+]
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.getenv(
+        "DJANGO_CSRF_TRUSTED_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000,https://factoryfloortraffic-gamma.vercel.app,https://factory-traffic-bay-interlock.onrender.com,https://*.onrender.com,https://*.vercel.app",
+    ).split(",")
     if o.strip()
 ]
 

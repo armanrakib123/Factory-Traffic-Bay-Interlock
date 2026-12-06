@@ -313,3 +313,12 @@ class TrafficApiAndConcurrencyTests(TransactionTestCase):
 
         docs = self.client.get("/api/docs/")
         assert docs.status_code == 200
+
+    @override_settings(DEBUG=False)
+    def test_production_render_host_allowed_without_http_400(self):
+        resp = self.client.get(
+            "/api/health",
+            HTTP_HOST="factory-traffic-bay-interlock.onrender.com",
+        )
+        assert resp.status_code == 200
+        assert resp.json()["status"] == "ok"
