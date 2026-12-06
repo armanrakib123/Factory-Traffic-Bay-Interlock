@@ -415,6 +415,18 @@ class TrafficStateMachine:
         if state.transition_phase == TransitionPhase.ALL_RED:
             # Safety Invariant #4: Never activate GREEN if physical PLC has not confirmed ALL_RED
             if state.pending_command_id is not None or not state.actual_signals.is_all_red():
+                if (
+                    state.controller_status == ControllerStatus.PENDING
+                    and state.desired_signals.is_all_red()
+                ):
+                    # Hold safely in ALL_RED while awaiting in-flight PLC ACK (bounded by ACK timeout)
+                    next_check = now + timedelta(seconds=1)
+                    return EngineResult(
+                        state=state,
+                        schedule_deadline=next_check,
+                        audit_records=audit_records,
+                    )
+
                 prev = state.snapshot_summary()
                 state.mode = TrafficMode.DEGRADED
                 state.controller_status = ControllerStatus.DEGRADED

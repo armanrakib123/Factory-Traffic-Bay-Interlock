@@ -48,10 +48,11 @@ class SimulatedPlcController(PlcControllerAdapter):
         reason: str,
     ) -> DispatchAction:
         # Supersede any prior pending commands so stale ACKs are safely ignored
-        ControllerCommand.objects.filter(
-            junction=junction,
-            status="PENDING",
-        ).update(status="SUPERSEDED")
+        if domain_state.pending_command_id is not None:
+            ControllerCommand.objects.filter(
+                junction=junction,
+                status="PENDING",
+            ).update(status="SUPERSEDED")
 
         command_id = f"cmd-{uuid.uuid4().hex[:12]}"
         command = ControllerCommand.objects.create(

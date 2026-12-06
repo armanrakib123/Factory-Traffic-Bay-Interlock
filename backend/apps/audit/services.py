@@ -14,17 +14,18 @@ class AuditService:
         mode: TrafficMode,
         records: list[AuditEventRecord],
     ) -> list[AuditLog]:
-        created: list[AuditLog] = []
-        for rec in records:
-            created.append(
-                AuditLog.objects.create(
-                    junction=junction,
-                    event_type=rec.event_type,
-                    direction=rec.direction.value if rec.direction else None,
-                    mode=mode.value,
-                    description=rec.description,
-                    previous_state=rec.previous_state,
-                    new_state=rec.new_state,
-                )
+        if not records:
+            return []
+        entries = [
+            AuditLog(
+                junction=junction,
+                event_type=rec.event_type,
+                direction=rec.direction.value if rec.direction else None,
+                mode=mode.value,
+                description=rec.description,
+                previous_state=rec.previous_state,
+                new_state=rec.new_state,
             )
-        return created
+            for rec in records
+        ]
+        return AuditLog.objects.bulk_create(entries)

@@ -1,6 +1,7 @@
 import os
+import sys
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from dotenv import load_dotenv
 
@@ -68,17 +69,34 @@ ASGI_APPLICATION = "config.asgi.application"
 
 
 def _build_database_config() -> dict:
+    running_pytest = "pytest" in sys.modules or any("pytest" in arg for arg in sys.argv)
+    if running_pytest and os.getenv("TEST_USE_POSTGRES", "false").lower() != "true":
+        return {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": str(BASE_DIR / "db.sqlite3"),
+            "OPTIONS": {
+                "timeout": 20,
+            },
+            "TEST": {
+                "NAME": str(BASE_DIR / "test_db.sqlite3"),
+            },
+        }
+
     database_url = os.getenv("DATABASE_URL")
     if database_url:
         parsed = urlparse(database_url)
+        query_params = parse_qs(parsed.query)
+        options = {k: v[0] for k, v in query_params.items() if v}
         return {
             "ENGINE": "django.db.backends.postgresql",
             "NAME": parsed.path.lstrip("/"),
-            "USER": parsed.username or "postgres",
-            "PASSWORD": parsed.password or "",
+            "USER": unquote(parsed.username or "postgres"),
+            "PASSWORD": unquote(parsed.password or ""),
             "HOST": parsed.hostname or "localhost",
             "PORT": str(parsed.port or 5432),
             "CONN_MAX_AGE": 60,
+            "CONN_HEALTH_CHECKS": True,
+            "OPTIONS": options,
         }
 
     if os.getenv("DB_ENGINE", "").lower() == "postgresql" or os.getenv("POSTGRES_DB"):
@@ -90,6 +108,7 @@ def _build_database_config() -> dict:
             "HOST": os.getenv("POSTGRES_HOST", os.getenv("DB_HOST", "localhost")),
             "PORT": os.getenv("POSTGRES_PORT", os.getenv("DB_PORT", "5432")),
             "CONN_MAX_AGE": 60,
+            "CONN_HEALTH_CHECKS": True,
         }
 
     return {

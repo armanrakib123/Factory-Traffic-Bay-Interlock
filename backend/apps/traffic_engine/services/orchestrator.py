@@ -407,8 +407,18 @@ class JunctionOrchestrator:
                         ack_status == ControllerAckStatus.ACK
                         and result.state.mode == TrafficMode.AUTOMATIC
                         and result.state.pending_command_id is None
+                        and result.state.transition_phase == TransitionPhase.IDLE_ALL_RED
                     ):
                         step_res = machine.evaluate_and_step(result.state, now)
+                        step_res.audit_records = result.audit_records + step_res.audit_records
+                        result = step_res
+                    elif (
+                        ack_status == ControllerAckStatus.ACK
+                        and result.state.transition_phase == TransitionPhase.ALL_RED
+                        and result.state.transition_deadline is not None
+                        and now >= result.state.transition_deadline
+                    ):
+                        step_res = machine.advance_timer(result.state, now)
                         step_res.audit_records = result.audit_records + step_res.audit_records
                         result = step_res
 

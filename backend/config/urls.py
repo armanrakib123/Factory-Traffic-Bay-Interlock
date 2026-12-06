@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db import connection
 from django.urls import path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.decorators import api_view
@@ -18,7 +19,15 @@ from apps.telemetry.views import TelemetryEventView
 
 @api_view(["GET"])
 def health_check(request):
-    return Response({"status": "ok", "service": "factory-traffic-interlock"})
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1")
+    return Response(
+        {
+            "status": "ok",
+            "service": "factory-traffic-interlock",
+            "database": connection.vendor,
+        }
+    )
 
 
 urlpatterns = [

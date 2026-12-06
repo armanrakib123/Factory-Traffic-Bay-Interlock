@@ -148,12 +148,13 @@ If the backend process crashes mid-transition (for example, during `YELLOW` or `
 
 ### Option A: Local Development (Windows / macOS / Linux, Zero External Services)
 
-#### 1. Backend (Django + SQLite fallback or PostgreSQL)
+#### 1. Backend (Django + PostgreSQL via `DATABASE_URL` or SQLite fallback)
 ```powershell
 cd backend
 python -m venv venv
 .\venv\Scripts\Activate.ps1   # Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
+# Optional: copy .env.example to .env and set DATABASE_URL=postgresql://...
 python manage.py migrate
 python manage.py runserver 127.0.0.1:8000
 ```

@@ -24,8 +24,16 @@ class PersistenceMapper:
 
     @staticmethod
     def load_locked(junction_id: str) -> tuple[Junction, JunctionState, JunctionDomainState]:
-        junction = Junction.objects.select_for_update().get(id=junction_id)
-        state_model, _ = JunctionState.objects.select_for_update().get_or_create(junction=junction)
+        try:
+            state_model = (
+                JunctionState.objects.select_for_update()
+                .select_related("junction")
+                .get(junction_id=junction_id)
+            )
+            junction = state_model.junction
+        except JunctionState.DoesNotExist:
+            junction = Junction.objects.select_for_update().get(id=junction_id)
+            state_model, _ = JunctionState.objects.select_for_update().get_or_create(junction=junction)
 
         queues: dict[Direction, list[QueuedVehicle]] = {d: [] for d in Direction}
         for item in VehicleQueueItem.objects.filter(junction=junction).order_by("arrived_at", "id"):
@@ -44,6 +52,7 @@ class PersistenceMapper:
             tracker.vehicle_id: tracker.last_sequence_no
             for tracker in VehicleSequenceTracker.objects.filter(junction=junction)
         }
+        state_model._loaded_sequences = dict(last_sequences)  # type: ignore[attr-defined]
 
         domain_state = JunctionDomainState(
             junction_id=junction.id,
@@ -131,9 +140,19 @@ class PersistenceMapper:
                         arrived_at=qv.arrived_at,
                     )
 
+            previous_sequences: dict[str, int] | None = getattr(
+                state_model, "_loaded_sequences", None
+            )
+            if previous_sequences is None:
+                previous_sequences = {
+                    t.vehicle_id: t.last_sequence_no
+                    for t in VehicleSequenceTracker.objects.filter(junction=junction)
+                }
+
             for vid, seq in domain_state.last_sequences.items():
-                VehicleSequenceTracker.objects.update_or_create(
-                    junction=junction,
-                    vehicle_id=vid,
-                    defaults={"last_sequence_no": seq},
-                )
+                if previous_sequences.get(vid) != seq:
+                    VehicleSequenceTracker.objects.update_or_create(
+                        junction=junction,
+                        vehicle_id=vid,
+                        defaults={"last_sequence_no": seq},
+                    )
