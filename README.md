@@ -1,6 +1,6 @@
 # Factory Floor Traffic & Bay Interlock System
 
-Industrial IoT event-driven backend, safety-critical traffic state machine, PLC controller simulator, and real-time Operator Console built for the **CSI Smart Tech Backend / Full Stack Developer Intern Assessment (V3)**.
+Industrial IoT event-driven backend, safety-critical traffic state machine, PLC controller simulator, and real-time Operator.
 
 ## Technology Stack
 
