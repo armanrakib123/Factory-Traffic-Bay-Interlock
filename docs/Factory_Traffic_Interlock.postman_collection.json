@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "Factory Traffic & Bay Interlock API",
+    "description": "CSI Smart Tech Backend/Full-Stack Developer Assessment API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "junctionId", "value": "junction-a" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "List Junctions",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/junctions"
+      }
+    },
+    {
+      "name": "Create Junction B",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Junction B\",\n  \"location\": \"Warehouse Bay 2\",\n  \"enabled\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/junctions"
+      }
+    },
+    {
+      "name": "Get Junction State",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/junctions/{{junctionId}}/state"
+      }
+    },
+    {
+      "name": "Get Junction Queues",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/junctions/{{junctionId}}/queues"
+      }
+    },
+    {
+      "name": "Telemetry - Vehicle Arrived (Truck)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"evt-1001\",\n  \"junction_id\": \"junction-a\",\n  \"vehicle_id\": \"truck-101\",\n  \"vehicle_type\": \"TRUCK\",\n  \"direction\": \"NORTH\",\n  \"event_type\": \"VEHICLE_ARRIVED\",\n  \"sequence_no\": 1,\n  \"timestamp\": \"2026-12-06T10:00:00Z\"\n}"
+        },
+        "url": "{{baseUrl}}/api/telemetry/events"
+      }
+    },
+    {
+      "name": "Telemetry - Emergency Arrived (EAST)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"evt-emg-1002\",\n  \"junction_id\": \"junction-a\",\n  \"vehicle_id\": \"amb-01\",\n  \"vehicle_type\": \"EMERGENCY\",\n  \"direction\": \"EAST\",\n  \"event_type\": \"VEHICLE_ARRIVED\",\n  \"sequence_no\": 1,\n  \"timestamp\": \"2026-12-06T10:00:05Z\"\n}"
+        },
+        "url": "{{baseUrl}}/api/telemetry/events"
+      }
+    },
+    {
+      "name": "Telemetry - Vehicle Cleared",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"evt-1003\",\n  \"junction_id\": \"junction-a\",\n  \"vehicle_id\": \"truck-101\",\n  \"vehicle_type\": \"TRUCK\",\n  \"direction\": \"NORTH\",\n  \"event_type\": \"VEHICLE_CLEARED\",\n  \"sequence_no\": 2,\n  \"timestamp\": \"2026-12-06T10:01:00Z\"\n}"
+        },
+        "url": "{{baseUrl}}/api/telemetry/events"
+      }
+    },
+    {
+      "name": "Command - Manual Green Request",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"command\": \"MANUAL_GREEN_REQUEST\",\n  \"direction\": \"NORTH\"\n}"
+        },
+        "url": "{{baseUrl}}/api/junctions/{{junctionId}}/commands"
+      }
+    },
+    {
+      "name": "Command - Return to Automatic",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"command\": \"RETURN_TO_AUTOMATIC\"\n}"
+        },
+        "url": "{{baseUrl}}/api/junctions/{{junctionId}}/commands"
+      }
+    },
+    {
+      "name": "Controller - Send ACK",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"command_id\": \"cmd-replace-me\",\n  \"junction_id\": \"junction-a\",\n  \"status\": \"ACK\",\n  \"reason\": \"PLC executed command\"\n}"
+        },
+        "url": "{{baseUrl}}/api/controller/ack"
+      }
+    },
+    {
+      "name": "Controller - Send NACK",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"command_id\": \"cmd-replace-me\",\n  \"junction_id\": \"junction-a\",\n  \"status\": \"NACK\",\n  \"reason\": \"Hardware interlock fault\"\n}"
+        },
+        "url": "{{baseUrl}}/api/controller/ack"
+      }
+    },
+    {
+      "name": "Audit History (Filtered)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/junctions/{{junctionId}}/history?limit=50"
+      }
+    }
+  ]
+}
