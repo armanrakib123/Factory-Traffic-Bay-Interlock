@@ -158,8 +158,8 @@ pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver 127.0.0.1:8000
 ```
-- Swagger UI: `http://127.0.0.1:8000/api/docs/`
-- OpenAPI Schema: `http://127.0.0.1:8000/api/schema/`
+- Swagger UI: `https://factory-traffic-bay-interlock.onrender.com/api/docs/`
+- OpenAPI Schema: `https://factory-traffic-bay-interlock.onrender.com/api/schema/`
 - Postman Collection: [`docs/Factory_Traffic_Interlock.postman_collection.json`](docs/Factory_Traffic_Interlock.postman_collection.json)
 
 #### 2. Frontend (Next.js Operator Console)
