@@ -6,3 +6,135 @@ body {
   background-color: #090d16;
   color: #e2e8f0;
 }
+
+
+:root {
+  --bg: #07131a;
+  --panel: rgba(14, 38, 46, 0.72);
+  --line: rgba(56, 189, 200, 0.18);
+  --cyan: #22d3ee;
+  --green: #22c55e;
+  --amber: #fbbf24;
+  --red: #ef4444;
+}
+
+html, body { height: 100%; }
+body {
+  color: #e2f4f7;
+  background:
+    radial-gradient(1200px 600px at 8% -10%, rgba(34, 211, 238, 0.14), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(34, 197, 94, 0.09), transparent 60%),
+    var(--bg);
+}
+
+/* Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(34, 211, 238, 0.3) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.3); border-radius: 99px; }
+
+/* Background grid */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+/* Glass panel */
+.panel {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  animation: fadeUp 0.5s ease both;
+}
+.panel-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 700; color: #fff; letter-spacing: 0.01em;
+}
+.label { display: block; font-size: 11px; color: #7fa3ab; margin-bottom: 4px; }
+
+/* 3D tilt wrapper */
+.tilt-card {
+  position: relative; border-radius: 16px;
+  transform-style: preserve-3d; will-change: transform;
+  transition: transform 0.18s ease-out;
+}
+.tilt-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 211, 238, 0.13), transparent 60%);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 10px; border: 1px solid transparent;
+  font-size: 12px; font-weight: 600; padding: 8px 12px;
+  transition: all 0.2s ease; cursor: pointer;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-cyan  { background: rgba(34,211,238,.12); border-color: rgba(34,211,238,.4); color: #a5f3fc; }
+.btn-cyan:hover:not(:disabled)  { background: rgba(34,211,238,.25); box-shadow: 0 0 18px rgba(34,211,238,.35); }
+.btn-green { background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.45); color: #86efac; }
+.btn-green:hover:not(:disabled) { background: rgba(34,197,94,.25); box-shadow: 0 0 18px rgba(34,197,94,.35); }
+.btn-red   { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.45); color: #fca5a5; }
+.btn-red:hover:not(:disabled)   { background: rgba(239,68,68,.25); box-shadow: 0 0 18px rgba(239,68,68,.35); }
+.btn-amber { background: rgba(251,191,36,.12); border-color: rgba(251,191,36,.45); color: #fde68a; }
+.btn-amber:hover:not(:disabled) { background: rgba(251,191,36,.25); box-shadow: 0 0 18px rgba(251,191,36,.35); }
+.btn-ghost { background: rgba(148,163,184,.08); border-color: rgba(148,163,184,.25); color: #cbd5e1; }
+.btn-ghost:hover:not(:disabled) { background: rgba(148,163,184,.18); }
+.btn-solid { background: linear-gradient(135deg, #06b6d4, #0ea5e9); color: #031318; border-color: transparent; }
+.btn-solid:hover:not(:disabled) { box-shadow: 0 0 22px rgba(34,211,238,.55); }
+
+/* Inputs */
+.field {
+  width: 100%; border-radius: 10px; border: 1px solid rgba(56,189,200,.22);
+  background: rgba(5, 20, 26, 0.8); padding: 7px 10px; font-size: 12px; color: #fff; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34,211,238,.15); }
+
+/* 3D road scene */
+.scene3d { perspective: 1400px; }
+.scene-plane { transform: rotateX(10deg); transform-style: preserve-3d; transition: transform .6s ease; }
+.scene3d:hover .scene-plane { transform: rotateX(3deg); }
+.lift { transform: translateZ(26px); }
+.road-h, .road-v { position: absolute; background: rgba(8, 24, 30, 0.9); border: 1px solid rgba(34,211,238,.08); }
+.road-h { left: 0; right: 0; top: 50%; height: 78px; transform: translateY(-50%); }
+.road-v { top: 0; bottom: 0; left: 50%; width: 78px; transform: translateX(-50%); }
+.lane-h {
+  position: absolute; left: 0; right: 0; top: 50%; height: 2px; transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, rgba(251,191,36,.85) 0 14px, transparent 14px 28px);
+  background-size: 28px 2px; animation: laneH 1s linear infinite;
+}
+.lane-v {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-50%);
+  background: repeating-linear-gradient(180deg, rgba(251,191,36,.85) 0 14px, transparent 14px 28px);
+  background-size: 2px 28px; animation: laneV 1s linear infinite;
+}
+
+/* Signal orb */
+.orb { width: 22px; height: 22px; border-radius: 999px; border: 2px solid; position: relative; }
+.orb::after { content: ""; position: absolute; inset: -8px; border-radius: inherit; border: 1px solid currentColor; opacity: .4; animation: ring 1.8s ease-out infinite; }
+
+/* Vehicle chip float */
+.float-y { animation: floatY 3s ease-in-out infinite; }
+
+/* Progress sweep */
+.sweep { background-size: 200% 100%; animation: sweep 3s linear infinite; }
+
+@keyframes laneH { to { background-position: 28px 0; } }
+@keyframes laneV { to { background-position: 0 28px; } }
+@keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes ring { 0% { transform: scale(.8); opacity: .6; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes sweep { to { background-position: -200% 0; } }
+@keyframes blinkDot { 50% { opacity: .3; } }
+.blink { animation: blinkDot 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

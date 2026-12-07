@@ -22,50 +22,45 @@ export default function CreateJunctionModal({ open, onClose, onCreate }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+      <div
+        className="panel w-full max-w-md p-6 shadow-[0_0_60px_rgba(34,211,238,0.18)]"
+        style={{ transform: "perspective(900px) rotateX(2deg)" }}
+      >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-bold text-white">Create New Factory Junction</h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-white">
+          <button type="button" onClick={onClose} className="text-slate-400 hover:text-white transition">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="block text-xs text-slate-300 mb-1">Junction Name</label>
+            <label className="label">Junction Name</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Junction B"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
+              className="field !py-2 !text-sm"
               required
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-300 mb-1">Factory Location</label>
+            <label className="label">Factory Location</label>
             <input
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g. Loading Dock North"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
+              className="field !py-2 !text-sm"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
-            >
+            <button type="button" onClick={onClose} className="btn btn-ghost">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-lg bg-sky-600 hover:bg-sky-500 px-4 py-1.5 text-xs font-bold text-white disabled:opacity-40"
-            >
+            <button type="submit" disabled={submitting} className="btn btn-solid">
               {submitting ? "Creating..." : "Create Junction"}
             </button>
           </div>

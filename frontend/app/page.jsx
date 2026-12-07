@@ -1,12 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
   AlertOctagon,
+  Cpu,
   Factory,
+  LayoutDashboard,
+  Layers,
   Plus,
   RefreshCw,
+  Server,
+  Siren,
   Wifi,
   WifiOff,
 } from "lucide-react";
@@ -19,10 +24,11 @@ import IntersectionView from "../components/IntersectionView";
 import ManualControl from "../components/ManualControl";
 import StressTestPanel from "../components/StressTestPanel";
 import VehicleSimulator from "../components/VehicleSimulator";
+import Tilt3D from "../components/Tilt3D";
 
 const MODE_BADGES = {
-  AUTOMATIC: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-  MANUAL: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+  AUTOMATIC: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
+  MANUAL: "bg-amber-500/15 text-amber-300 border-amber-500/40",
   EMERGENCY: "bg-rose-600/30 text-rose-200 border-rose-500/60 animate-pulse",
   DEGRADED: "bg-red-700/30 text-red-200 border-red-500/60",
 };
@@ -33,6 +39,32 @@ const CTRL_BADGES = {
   DEGRADED: "bg-rose-500/20 text-rose-300 border-rose-500/40",
   OFFLINE: "bg-slate-700/60 text-slate-300 border-slate-600",
 };
+
+function Clock() {
+  const [now, setNow] = useState(null);
+  useEffect(() => {
+    setNow(new Date());
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="hidden md:flex items-center gap-2 rounded-lg border border-cyan-500/20 bg-cyan-950/30 px-3 py-1.5 font-mono text-xs text-cyan-300">
+      {now ? now.toISOString().slice(11, 19) : "--:--:--"}
+      <span className="text-cyan-500/70">UTC</span>
+    </div>
+  );
+}
+
+function Kpi({ label, children, glow }) {
+  return (
+    <Tilt3D>
+      <div className={`panel p-3.5 ${glow || ""}`}>
+        <div className="text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">{label}</div>
+        {children}
+      </div>
+    </Tilt3D>
+  );
+}
 
 export default function DashboardPage() {
   const {
@@ -70,17 +102,19 @@ export default function DashboardPage() {
     ).catch(() => {});
   };
 
+  const isEmergency = junctionState?.mode === "EMERGENCY";
+
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100">
-      {/* Top Operator Header */}
-      <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen lg:h-screen flex flex-col text-slate-100">
+      {/* ===== TOP HEADER ===== */}
+      <header className="sticky top-0 z-30 border-b border-cyan-500/15 bg-[#06141b]/85 backdrop-blur-xl">
+        <div className="px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-sky-500/15 border border-sky-500/30">
-              <Factory className="w-5 h-5 text-sky-400" />
+            <div className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-500/40 shadow-[0_0_20px_rgba(34,211,238,0.25)]">
+              <Factory className="w-5 h-5 text-cyan-300" />
             </div>
             <div>
-              <h1 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              <h1 className="text-base sm:text-lg font-bold text-white tracking-tight leading-tight">
                 Factory Traffic & Bay Interlock Console
               </h1>
               <p className="text-[11px] text-slate-400">
@@ -93,7 +127,7 @@ export default function DashboardPage() {
             <select
               value={selectedId}
               onChange={(e) => setSelectedId(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white"
+              className="field !w-auto font-semibold"
             >
               {junctions.map((j) => (
                 <option key={j.id} value={j.id}>
@@ -102,24 +136,24 @@ export default function DashboardPage() {
               ))}
             </select>
 
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-600/20 hover:bg-sky-600/35 px-3 py-1.5 text-xs font-semibold text-sky-200 transition"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              New Junction
-            </button>
+            <Clock />
 
             <button
               type="button"
               onClick={() => refreshAll(selectedId, historyFilters)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-2.5 py-1.5 text-xs text-slate-300"
+              className="btn btn-ghost"
               title="Refresh immediately"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${actionLoading ? "animate-spin" : ""}`} />
               {lastSyncedAt ? lastSyncedAt.toLocaleTimeString() : "Sync"}
             </button>
+
+            {isEmergency && (
+              <span className="inline-flex items-center gap-2 rounded-lg border border-rose-500/60 bg-rose-950/60 px-3 py-1.5 text-xs font-bold text-rose-300 animate-pulse shadow-[0_0_22px_rgba(244,63,94,0.35)]">
+                <Siren className="w-4 h-4" />
+                Emergency Mode
+              </span>
+            )}
 
             <span
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
@@ -135,74 +169,96 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
-        {/* Error / Rejection Banner */}
-        {errorBanner && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500/50 bg-rose-950/50 px-4 py-3 text-xs text-rose-200">
-            <div className="flex items-center gap-2">
-              <AlertOctagon className="w-4 h-4 text-rose-400 shrink-0" />
-              <span>{errorBanner}</span>
+      {/* ===== 3-COLUMN BODY ===== */}
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row">
+        {/* ---- LEFT: CONTROL PANEL ---- */}
+        <aside className="lg:w-80 shrink-0 border-b lg:border-b-0 lg:border-r border-cyan-500/10 bg-[#06141b]/60 p-4 space-y-4 lg:overflow-y-auto">
+          <div>
+            <h2 className="text-base font-bold text-white">Control Panel</h2>
+            <p className="text-[11px] text-slate-400">System Configuration & Layers</p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Kpi label="Active Junctions">
+              <div className="text-2xl font-mono font-bold text-white">
+                {String(junctions.length).padStart(2, "0")}
+              </div>
+            </Kpi>
+            <Kpi label="Junction Queue">
+              <div className="text-2xl font-mono font-bold text-cyan-300">
+                {String(junctionState?.total_queue ?? 0).padStart(2, "0")}
+              </div>
+            </Kpi>
+            <Kpi label="System Mode">
+              <span
+                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-bold border ${
+                  MODE_BADGES[junctionState?.mode] || MODE_BADGES.AUTOMATIC
+                }`}
+              >
+                <Activity className="w-3.5 h-3.5" />
+                {junctionState?.mode || "LOADING"}
+              </span>
+            </Kpi>
+            <Kpi label="Controller">
+              <span
+                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-bold border ${
+                  CTRL_BADGES[junctionState?.controller_status] || CTRL_BADGES.ONLINE
+                }`}
+              >
+                <Cpu className="w-3.5 h-3.5" />
+                {junctionState?.controller_status || "ONLINE"}
+              </span>
+            </Kpi>
+          </div>
+
+          <nav className="space-y-1.5">
+            <div className="flex items-center gap-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 px-3 py-2.5 text-sm font-semibold text-cyan-300">
+              <LayoutDashboard className="w-4 h-4" /> Dashboard
             </div>
             <button
               type="button"
-              onClick={() => setErrorBanner(null)}
-              className="text-rose-300 hover:text-white font-semibold"
+              onClick={() => setModalOpen(true)}
+              className="w-full flex items-center gap-2.5 rounded-xl border border-transparent hover:border-cyan-500/30 hover:bg-cyan-500/10 px-3 py-2.5 text-sm text-slate-300 transition"
             >
-              Dismiss
+              <Plus className="w-4 h-4" /> New Junction
             </button>
-          </div>
-        )}
+          </nav>
 
-        {/* KPI Overview Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">Active Junctions</div>
-            <div className="text-2xl font-mono font-bold text-white mt-1">
-              {String(junctions.length).padStart(2, "0")}
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-slate-500 pt-1">
+            <Layers className="w-3.5 h-3.5" /> Diagnostics
+          </div>
+
+          <StressTestPanel
+            junctionId={selectedId}
+            onComplete={() => refreshAll(selectedId, historyFilters)}
+          />
+        </aside>
+
+        {/* ---- CENTER: LIVE MAP + AUDIT ---- */}
+        <main className="flex-1 min-w-0 grid-bg p-4 sm:p-5 space-y-5 lg:overflow-y-auto">
+          {errorBanner && (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500/50 bg-rose-950/60 px-4 py-3 text-xs text-rose-200 backdrop-blur">
+              <div className="flex items-center gap-2">
+                <AlertOctagon className="w-4 h-4 text-rose-400 shrink-0" />
+                <span>{errorBanner}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setErrorBanner(null)}
+                className="text-rose-300 hover:text-white font-semibold"
+              >
+                Dismiss
+              </button>
             </div>
-          </div>
+          )}
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">Junction Queue</div>
-            <div className="text-2xl font-mono font-bold text-sky-300 mt-1">
-              {String(junctionState?.total_queue ?? 0).padStart(2, "0")}
+          {loading && !junctionState ? (
+            <div className="panel p-12 text-center text-sm text-slate-400">
+              <div className="mx-auto mb-4 h-8 w-8 rounded-full border-2 border-cyan-500/30 border-t-cyan-400 animate-spin" />
+              Connecting to Factory Traffic Interlock Engine...
             </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">System Mode</div>
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${
-                MODE_BADGES[junctionState?.mode] || MODE_BADGES.AUTOMATIC
-              }`}
-            >
-              <Activity className="w-3.5 h-3.5" />
-              {junctionState?.mode || "LOADING"}
-            </span>
-          </div>
-
-          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">
-              Controller Status
-            </div>
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${
-                CTRL_BADGES[junctionState?.controller_status] || CTRL_BADGES.ONLINE
-              }`}
-            >
-              {junctionState?.controller_status || "ONLINE"}
-            </span>
-          </div>
-        </div>
-
-        {loading && !junctionState ? (
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-12 text-center text-sm text-slate-400">
-            Connecting to Factory Traffic Interlock Engine...
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Left / Center: Live Intersection + Audit */}
-            <div className="lg:col-span-8 space-y-5">
+          ) : (
+            <>
               <IntersectionView
                 state={junctionState}
                 onClearVehicle={handleClearVehicle}
@@ -213,42 +269,64 @@ export default function DashboardPage() {
                 filters={historyFilters}
                 onChangeFilters={setHistoryFilters}
               />
-            </div>
+            </>
+          )}
+        </main>
 
-            {/* Right: Operator Controls, Stress Test, PLC Simulator */}
-            <div className="lg:col-span-4 space-y-4">
-              <StressTestPanel
-                junctionId={selectedId}
-                onComplete={() => refreshAll(selectedId, historyFilters)}
-              />
-              <VehicleSimulator
-                junctionId={selectedId}
-                disabled={actionLoading}
-                onSendTelemetry={(ev) =>
-                  executeAction(() => api.sendTelemetryEvent(ev)).catch(() => {})
-                }
-              />
-              <ManualControl
-                state={junctionState}
-                disabled={actionLoading}
-                onCommand={(cmd) =>
-                  executeAction(() => api.sendCommand(selectedId, cmd)).catch(() => {})
-                }
-              />
-              <ControllerSimulator
-                state={junctionState}
-                disabled={actionLoading}
-                onSendAck={(ack) =>
-                  executeAction(() => api.sendControllerAck(ack)).catch(() => {})
-                }
-                onConfigureSimulator={(cfg) =>
-                  executeAction(() => api.configureSimulator(selectedId, cfg)).catch(() => {})
-                }
-              />
-            </div>
-          </div>
-        )}
-      </main>
+        {/* ---- RIGHT: OPERATOR CONTROLS ---- */}
+        <aside className="lg:w-96 shrink-0 border-t lg:border-t-0 lg:border-l border-cyan-500/10 bg-[#06141b]/60 p-4 space-y-4 lg:overflow-y-auto">
+          <VehicleSimulator
+            junctionId={selectedId}
+            disabled={actionLoading}
+            onSendTelemetry={(ev) =>
+              executeAction(() => api.sendTelemetryEvent(ev)).catch(() => {})
+            }
+          />
+          <ManualControl
+            state={junctionState}
+            disabled={actionLoading}
+            onCommand={(cmd) =>
+              executeAction(() => api.sendCommand(selectedId, cmd)).catch(() => {})
+            }
+          />
+          <ControllerSimulator
+            state={junctionState}
+            disabled={actionLoading}
+            onSendAck={(ack) =>
+              executeAction(() => api.sendControllerAck(ack)).catch(() => {})
+            }
+            onConfigureSimulator={(cfg) =>
+              executeAction(() => api.configureSimulator(selectedId, cfg)).catch(() => {})
+            }
+          />
+        </aside>
+      </div>
+
+      {/* ===== BOTTOM STATUS BAR ===== */}
+      <footer className="border-t border-cyan-500/15 bg-[#050f15]/95 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
+        <div className="flex items-center gap-4">
+          <span className="flex items-center gap-1.5">
+            <span
+              className={`w-2 h-2 rounded-full blink ${backendOffline ? "bg-rose-500" : "bg-emerald-400"}`}
+            />
+            {backendOffline ? "System Degraded" : "System Operational"}
+          </span>
+          <span className="hidden sm:flex items-center gap-1.5">
+            <Server className="w-3 h-3" /> Junctions: {junctions.length}
+          </span>
+          <span className="hidden sm:flex items-center gap-1.5">
+            <Activity className="w-3 h-3" /> Queue: {junctionState?.total_queue ?? 0}
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          {isEmergency && (
+            <span className="flex items-center gap-1 text-rose-300">
+              <Siren className="w-3 h-3" /> Emergency preemption active
+            </span>
+          )}
+          <span className="font-mono text-slate-500">v1.0 · Interlock Engine</span>
+        </div>
+      </footer>
 
       <CreateJunctionModal
         open={modalOpen}
